@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Claude som säljassistent — Castra</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <style>
+    :root {
+      --navy:  #0b1f33;
+      --blue:  #1e6fbf;
+      --sky:   #c8dff5;
+      --ink:   #e8f0f8;
+      --muted: #7a9ab8;
+      --dim:   #3a5570;
+      --green: #22c55e;
+      --red:   #f87171;
+      --amber: #fbbf24;
+      --bg:    #0f2537;
+      --card:  #162d44;
+      --border:#1e3a55;
+    }
+
+    * { box-sizing: border-box; }
+
+    .reveal {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .reveal h1, .reveal h2, .reveal h3 {
+      text-transform: none;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .reveal h1 { font-size: 2.5em; line-height: 1.1; }
+    .reveal h2 { font-size: 1.6em; margin-bottom: 0.5em; }
+
+    .reveal ul { list-style: none; padding: 0; margin: 0; }
+    .reveal ul li {
+      font-size: 0.82em;
+      color: var(--ink);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.4;
+    }
+    .reveal ul li:last-child { border-bottom: none; }
+
+    .reveal section { padding: 0 !important; }
+
+    .s {
+      width: 100%;
+      height: 100%;
+      padding: 60px 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* Eyebrow / label */
+    .eyebrow {
+      font-size: 0.42em;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.7em;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+
+    /* Code block */
+    .code {
+      background: #09161f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 26px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.5em;
+      line-height: 1.85;
+      color: #cfe2f3;
+    }
+    .code .c-comment { color: var(--dim); }
+    .code .c-head    { color: #7dd3fc; font-weight: 700; }
+    .code .c-val     { color: #a5f3b4; }
+    .code .c-hi      { color: var(--amber); }
+    .code .c-check   { color: #6ee7b7; }
+    .code .c-warn    { color: var(--red); }
+
+    /* Prompt */
+    .prompt {
+      background: #09161f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 22px;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.5em;
+      line-height: 1.8;
+      color: #cfe2f3;
+    }
+    .prompt .dim  { color: var(--dim); }
+    .prompt .cmd  { color: var(--amber); }
+
+    /* Tag */
+    .tag {
+      display: inline-block;
+      font-size: 0.42em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border-radius: 100px;
+      vertical-align: middle;
+    }
+    .tag-blue  { background: rgba(30,111,191,0.25); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.3); }
+    .tag-green { background: rgba(34,197,94,0.18);  color: #86efac; border: 1px solid rgba(134,239,172,0.3); }
+    .tag-amber { background: rgba(251,191,36,0.15); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+    .tag-red   { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+
+    /* Inline accent */
+    .em-green { color: var(--green); font-weight: 700; }
+    .em-red   { color: var(--red);   font-weight: 700; }
+    .em-amber { color: var(--amber); font-weight: 700; }
+    .em-blue  { color: #7dd3fc;      font-weight: 700; }
+
+    /* Result table */
+    .result {
+      background: #09161f;
+      border: 1px solid #1a3d28;
+      border-radius: 10px;
+      padding: 18px 22px;
+      font-size: 0.52em;
+      line-height: 1.9;
+    }
+    .r-name  { font-weight: 700; color: #e2e8f0; }
+    .r-sub   { color: var(--muted); font-size: 0.9em; }
+    .r-check { color: var(--green); }
+    .r-gap   { color: var(--red); font-weight: 600; }
+
+    /* Divider */
+    .rule { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+    /* Workshop cards */
+    .ex {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+    }
+    .ex-title {
+      font-size: 0.48em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .ex ul li { font-size: 0.54em; font-weight: 500; color: #b0c8e0; border-bottom-color: var(--border); }
+
+    /* File tree */
+    .tree {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.52em;
+      line-height: 1.9;
+      color: #cfe2f3;
+    }
+    .tree .t-dir  { color: #7dd3fc; }
+    .tree .t-file { color: #a5f3b4; }
+    .tree .t-new  { color: var(--amber); }
+    .tree .t-dim  { color: var(--dim); }
+
+    /* Title slide pills */
+    .pills { display: flex; gap: 10px; margin-top: 1.2em; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 16px;
+      border-radius: 100px;
+      font-size: 0.38em;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- 1 ── TITEL ──────────────────────────────────────── -->
+<section>
+  <div class="s">
+    <div class="eyebrow">Castra · AI Workshop</div>
+    <h1>Claude som<br>säljassistent</h1>
+    <div class="pills">
+      <span class="pill">Lokal data</span>
+      <span class="pill">Agentregler</span>
+      <span class="pill">Review-redo output</span>
+    </div>
+  </div>
+  <aside class="notes">
+    Ni vet redan vad en LLM är. Idag bygger vi något konkret.
+    Jag kör Claude Code i terminalen — de som vill kan köra Codex.
+  </aside>
+</section>
+
+<!-- 2 ── PROBLEMET ──────────────────────────────────── -->
+<section>
+  <div class="s">
+    <h2>ChatGPT löser inte det här</h2>
+    <div class="two-col" style="margin-top: 0.4em; align-items: start;">
+      <ul>
+        <li>Varje session börjar tomt — ingen kontext om era konsulter eller kunder</li>
+        <li>Output är aldrig "redo att skicka" — alltid omskrivning</li>
+        <li>Svårt att göra repeterbart — nästa kollega gör det helt annorlunda</li>
+        <li>Ingen koppling till er faktiska data</li>
+      </ul>
+      <div class="card" style="margin-top:0.3em;">
+        <div style="font-size:0.52em; line-height:1.8; color: var(--muted);">
+          Vad vi vill ha istället:<br><br>
+          <span class="em-green">✓</span> &nbsp;Läser era filer direkt<br>
+          <span class="em-green">✓</span> &nbsp;Följer era regler varje gång<br>
+          <span class="em-green">✓</span> &nbsp;Producerar strukturerad output<br>
+          <span class="em-green">✓</span> &nbsp;Flaggar luckor — gissar inte<br>
+          <span class="em-green">✓</span> &nbsp;Redo för granskning, inte omskrivning
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Ni känner igen det här. Man får ut något, skriver om det, tappar kontexten nästa gång.
+    Det vi bygger idag löser det med tre filer och en terminal.
+  </aside>
+</section>
+
+<!-- 3 ── AGENTS.MD ──────────────────────────────────── -->
+<section>
+  <div class="s">
+    <h2>AGENTS.md — agentens spelregler</h2>
+    <div class="two-col" style="margin-top: 0.3em; align-items: start;">
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="font-size:0.56em; color:var(--muted); line-height:1.7;">
+          En fil i projektmappen.<br>
+          Claude läser den automatiskt.<br>
+          Definierar uppgift, regler och exakt hur output ska se ut.
+        </div>
+        <ul style="margin-top:4px;">
+          <li><span class="em-blue">Uppgift</span> — vad agenten ska göra</li>
+          <li><span class="em-blue">Data</span> — vilka filer som finns och vad de innehåller</li>
+          <li><span class="em-blue">Regler</span> — vad som alltid/aldrig ska göras</li>
+          <li><span class="em-blue">Output-format</span> — exakt mall för svaret</li>
+        </ul>
+      </div>
+
+      <div class="code">
+<span class="c-comment"># AGENTS.md</span>
+
+<span class="c-head">## Uppgift</span>
+<span class="c-val">Matcha konsulter mot uppdrag.</span>
+<span class="c-val">Output redo för säljteamet att skicka.</span>
+
+<span class="c-head">## Regler</span>
+<span class="c-val">- Kontrollera tillgänglighet först</span>
+<span class="c-val">- Motivera med specifika matchningspunkter</span>
+<span class="c-hi">- Flagga luckor — skriv aldrig runt dem</span>
+<span class="c-val">- Tänk team, inte bara individer</span>
+
+<span class="c-head">## Checklista per uppdrag</span>
+<span class="c-check">- [ ] Tillgänglighet verifierad</span>
+<span class="c-check">- [ ] Kompetens matchad mot krav</span>
+<span class="c-check">- [ ] Luckor identifierade</span>
+<span class="c-warn">- [ ] Interna priser ALDRIG nämnda</span>
+      </div>
+
+    </div>
+  </div>
+  <aside class="notes">
+    Det här är skillnaden mot ChatGPT. Reglerna lever i repo:t, inte i ert huvud.
+    Ny kollega, ny dator — samma beteende. Och Claude läser den utan att ni behöver be om det.
+  </aside>
+</section>
+
+<!-- 4 ── VAD VI HAR ─────────────────────────────────── -->
+<section>
+  <div class="s">
+    <h2>Det vi har att jobba med</h2>
+    <div class="two-col" style="margin-top: 0.3em; align-items: start;">
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="tree">
+<span class="t-dim">castra-llm-course/</span>
+├── <span class="t-new">AGENTS.md</span>        <span class="t-dim">← agentens regler</span>
+├── <span class="t-file">consultants.csv</span>  <span class="t-dim">← 16 konsulter</span>
+└── <span class="t-file">opportunities.md</span> <span class="t-dim">← 2 uppdrag</span>
+        </div>
+        <div class="prompt">
+<span class="dim">$ </span><span class="cmd">claude</span>
+<span class="dim">
+# Claude läser AGENTS.md automatiskt,
+# öppnar CSV:n och opportunities.md,
+# producerar bemanningsförslag.</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <span class="r-check">✓</span> <span class="r-name">Anna Lindqvist</span> &nbsp;<span style="color:var(--dim); font-size:0.85em;">Solution Architect</span><br>
+        <span class="r-sub">Azure SA Expert · Ledde 2 nordiska bankmigrationer · Q3</span><br><br>
+        <span class="r-check">✓</span> <span class="r-name">Erik Johansson</span> &nbsp;<span style="color:var(--dim); font-size:0.85em;">Data Engineer</span><br>
+        <span class="r-sub">Databricks + dbt · 40+ pipeline-migrationer · Q3</span><br><br>
+        <span class="r-check">✓</span> <span class="r-name">Marcus Weber</span> &nbsp;<span style="color:var(--dim); font-size:0.85em;">Security Architect</span><br>
+        <span class="r-sub">DORA/PSD2/GDPR · Rådgivit 2 banker · Q4</span><br><br>
+        <hr class="rule">
+        <span class="r-gap">⚠ Lucka: Ingen Power BI-lead tillgänglig Q3</span><br>
+        <span style="color:var(--muted); font-size:0.88em;">Katarina Holm tillgänglig Q3 — bekräfta scope</span>
+      </div>
+
+    </div>
+  </div>
+  <aside class="notes">
+    Tre filer. Det är allt. Claude läser dem, kör igenom checklistan i AGENTS.md och
+    producerar det ni ser till höger. Redo att granska och skicka.
+    Nu gör vi det live.
+  </aside>
+</section>
+
+<!-- 5 ── WORKSHOP ───────────────────────────────────── -->
+<section>
+  <div class="s">
+    <div class="eyebrow">Workshop</div>
+    <h2 style="margin-bottom:0.7em;">Vi kör</h2>
+    <div class="three-col">
+      <div class="ex">
+        <div class="ex-title">Claude Code</div>
+        <ul>
+          <li>Terminalen är redan öppen</li>
+          <li>Kör <code style="color:var(--amber); font-size:1.1em;">claude</code> i projektmappen</li>
+          <li>Testa Nordic Capital Bank</li>
+          <li>Sedan STRAG — vad ändras?</li>
+        </ul>
+      </div>
+      <div class="ex">
+        <div class="ex-title">ChatGPT Codex</div>
+        <ul>
+          <li>Ladda upp de tre filerna</li>
+          <li>Kör samma fråga</li>
+          <li>Följer den AGENTS.md?</li>
+          <li>Vad skiljer sig mot Claude?</li>
+        </ul>
+      </div>
+      <div class="ex">
+        <div class="ex-title">Diskussion</div>
+        <ul>
+          <li>Vad skulle ni lägga till i AGENTS.md?</li>
+          <li>Vilket uppdrag passar bäst?</li>
+          <li>Vad granskar ni innan ni skickar?</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:22px; font-size:0.4em; color:var(--muted);">
+      Filer finns i kursmappen &nbsp;·&nbsp; AGENTS.md är redan skriven — men ni får ändra den
+    </div>
+  </div>
+  <aside class="notes">
+    Jag kör live med Nordic Capital Bank först.
+    Sedan STRAG för att visa att samma setup fungerar på ett nytt uppdrag utan ändringar.
+    Uppmuntra dem att tweaka AGENTS.md — vad händer om ni ändrar output-formatet?
+  </aside>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    controls: true,
+    progress: true,
+    center: false,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [ RevealNotes ],
+  });
+</script>
+</body>
+</html>

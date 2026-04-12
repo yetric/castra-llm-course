@@ -1,0 +1,12 @@
+{
+  "name": "castra-llm-course",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "present": "npx serve . --listen 3000 --no-clipboard & sleep 1 && npx open-cli http://localhost:3000/presentation.html"
+  },
+  "devDependencies": {
+    "open-cli": "^8.0.0",
+    "serve": "^14.0.0"
+  }
+}
